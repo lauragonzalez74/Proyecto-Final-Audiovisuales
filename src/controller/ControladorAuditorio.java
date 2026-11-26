@@ -2,7 +2,7 @@ package controller;
 
 import model.Auditorio;
 import model.HorarioDisponibilidad;
-import service.ServicioAuditorio;
+import controller.service.ServicioAuditorio;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

@@ -1,14 +1,34 @@
-import view.VistaMenuPrincipal;
+import controller.ControladorMenu;
+import controller.ControladorMenuPrincipal;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
-import javax.swing.*;
+public class Main extends Application {
 
-public class Main {
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(()->{
-            VistaMenuPrincipal vista = new VistaMenuPrincipal();
-            vista.setVisible(true);
+    @Override
+    public void start(Stage primaryStage) throws Exception {
+        ControladorMenu controladorMenu = new ControladorMenu();
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/view/MenuPrincipal.fxml"));
+        Parent root = loader.load();
+
+        ControladorMenuPrincipal ctrlMenuPrincipal = loader.getController();
+        ctrlMenuPrincipal.setControladorMenu(controladorMenu);
+
+        primaryStage.setTitle("Sistema De Gestión De Prestamo De Audiovisuales");
+        primaryStage.setScene(new Scene(root, 1150, 720));
+        primaryStage.setOnCloseRequest(event -> {
+            event.consume();
+            controladorMenu.cerrarAplicacion();
+            javafx.application.Platform.exit();
         });
+        primaryStage.show();
     }
 
-
+    public static void main(String[] args) {
+        launch(args);
+    }
 }

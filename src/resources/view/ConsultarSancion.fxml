@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="620.0" prefWidth="680.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControladorConsultarSancion">
+    <top>
+        <VBox spacing="8.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="8.0" left="20.0" right="20.0" top="16.0" />
+            </padding>
+            <children>
+                <Label text="Consultar Estado de Sanción de Estudiante">
+                    <font>
+                        <Font name="System Bold" size="20.0" />
+                    </font>
+                </Label>
+            </children>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="8.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="16.0" left="20.0" right="20.0" top="8.0" />
+            </padding>
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label text="Código Estudiantil:" />
+                        <TextField fx:id="txtCodigoEstudiante" onAction="#consultarEstado" prefWidth="190.0" />
+                        <Button defaultButton="true" onAction="#consultarEstado" text="Verificar Estado" />
+                    </children>
+                </HBox>
+                <Label fx:id="lblResultado" text="" wrapText="true" />
+            </children>
+        </VBox>
+    </center>
+</BorderPane>

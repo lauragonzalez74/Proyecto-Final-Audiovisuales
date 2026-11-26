@@ -2,8 +2,8 @@ package controller;
 
 import model.Estudiante;
 import model.Sancion;
-import service.ServicioEstudiante;
-import service.ServicioSancion;
+import controller.service.ServicioEstudiante;
+import controller.service.ServicioSancion;
 
 import java.util.List;
 

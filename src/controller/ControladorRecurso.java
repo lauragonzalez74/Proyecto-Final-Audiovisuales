@@ -3,8 +3,8 @@ package controller;
 import model.EstadoRecurso;
 import model.Recurso;
 import model.Ubicacion;
-import service.ServicioRecurso;
-import service.ServicioUbicacion;
+import controller.service.ServicioRecurso;
+import controller.service.ServicioUbicacion;
 
 import java.util.List;
 

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="620.0" prefWidth="800.0" spacing="8.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControladorConsultarPrestamo">
+    <padding>
+        <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
+    </padding>
+    <children>
+        <Label text="Consultar Préstamo">
+            <font>
+                <Font name="System Bold" size="20.0" />
+            </font>
+        </Label>
+
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <children>
+                <Label text="Buscar por:" />
+                <ComboBox fx:id="cmbTipoBusqueda" onAction="#cambiarCriterioBusqueda" prefWidth="170.0" />
+                <Label fx:id="lblCodigo" text="Código de Préstamo:" />
+                <TextField fx:id="txtCodigo" onAction="#ejecutarBusqueda" HBox.hgrow="ALWAYS" />
+                <Button defaultButton="true" onAction="#ejecutarBusqueda" text="Buscar" />
+                <Button onAction="#limpiarResultados" text="Limpiar" />
+            </children>
+        </HBox>
+
+        <Label fx:id="lblEstadoBusqueda" />
+
+        <TableView fx:id="tablaResultados" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colCodigo" prefWidth="105.0" text="Cód. Préstamo" />
+                <TableColumn fx:id="colSolicitante" prefWidth="145.0" text="Solicitante" />
+                <TableColumn fx:id="colEquipos" prefWidth="180.0" text="Equipos" />
+                <TableColumn fx:id="colDestino" prefWidth="115.0" text="Destino" />
+                <TableColumn fx:id="colFechaInicio" prefWidth="115.0" text="Fecha Ejecución" />
+                <TableColumn fx:id="colFechaFin" prefWidth="115.0" text="Dev. Esperada" />
+                <TableColumn fx:id="colEstado" prefWidth="85.0" text="Estado" />
+            </columns>
+        </TableView>
+    </children>
+</VBox>

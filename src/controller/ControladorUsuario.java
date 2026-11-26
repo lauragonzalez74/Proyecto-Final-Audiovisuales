@@ -4,10 +4,10 @@ import model.Docente;
 import model.Estudiante;
 import model.FuncionarioAudiovisuales;
 import model.FuncionarioSolicitante;
-import service.ServicioDocente;
-import service.ServicioEstudiante;
-import service.ServicioFuncionarioAudiovisuales;
-import service.ServicioFuncionarioSolicitante;
+import controller.service.ServicioDocente;
+import controller.service.ServicioEstudiante;
+import controller.service.ServicioFuncionarioAudiovisuales;
+import controller.service.ServicioFuncionarioSolicitante;
 
 import java.util.ArrayList;
 import java.util.Map;

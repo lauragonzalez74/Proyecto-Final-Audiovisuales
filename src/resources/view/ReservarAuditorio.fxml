@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="640.0" prefWidth="840.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControladorReservarAuditorio">
+    <top>
+        <VBox spacing="8.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="8.0" left="20.0" right="20.0" top="16.0" />
+            </padding>
+            <children>
+                <Label text="Reservar Auditorio">
+                    <font>
+                        <Font name="System Bold" size="20.0" />
+                    </font>
+                </Label>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label text="Auditorio:" />
+                        <ComboBox fx:id="cmbAuditorios" onAction="#refrescarCalendario" prefWidth="210.0" />
+                        <Label fx:id="lblInfoAuditorio" text="Capacidad: - | Ubicación: -" HBox.hgrow="ALWAYS" />
+                        <Button onAction="#cargarAuditorios" text="Actualizar" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="8.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="8.0" left="20.0" right="20.0" top="8.0" />
+            </padding>
+            <children>
+                <TableView fx:id="tablaCalendario" fixedCellSize="28.0" maxHeight="422.0" prefHeight="422.0" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colHora" prefWidth="70.0" sortable="false" text="Hora" />
+                        <TableColumn fx:id="colLunes" prefWidth="130.0" sortable="false" text="Lunes" />
+                        <TableColumn fx:id="colMartes" prefWidth="130.0" sortable="false" text="Martes" />
+                        <TableColumn fx:id="colMiercoles" prefWidth="130.0" sortable="false" text="Miercoles" />
+                        <TableColumn fx:id="colJueves" prefWidth="130.0" sortable="false" text="Jueves" />
+                        <TableColumn fx:id="colViernes" prefWidth="130.0" sortable="false" text="Viernes" />
+                        <TableColumn fx:id="colSabado" prefWidth="130.0" sortable="false" text="Sabado" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                </TableView>
+            </children>
+        </VBox>
+    </center>
+    <bottom>
+        <VBox spacing="8.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="16.0" left="20.0" right="20.0" top="8.0" />
+            </padding>
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label text="Día:" />
+                        <ComboBox fx:id="cmbDiaSemana" prefWidth="120.0" />
+                        <Label text="Hora inicio:" />
+                        <TextField fx:id="txtHoraInicio" prefWidth="68.0" text="08:00" />
+                        <Label text="Hora fin:" />
+                        <TextField fx:id="txtHoraFin" prefWidth="68.0" text="09:00" />
+                        <Button defaultButton="true" onAction="#ejecutarReserva" text="Reservar Horario" />
+                    </children>
+                </HBox>
+                <Label fx:id="lblMensajeReserva" text=" " wrapText="true" />
+            </children>
+        </VBox>
+    </bottom>
+</BorderPane>

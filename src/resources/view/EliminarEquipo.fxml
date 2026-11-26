@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="620.0" prefWidth="840.0" spacing="8.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ControladorEliminarEquipo">
+    <padding>
+        <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
+    </padding>
+    <children>
+        <Label text="Eliminar Equipo Audiovisual">
+            <font>
+                <Font name="System Bold" size="20.0" />
+            </font>
+        </Label>
+
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <children>
+                <Label text="Código del Equipo:" />
+                <TextField fx:id="txtCodigoEquipo" onAction="#ejecutarEliminacion" prefWidth="170.0" />
+                <Button onAction="#ejecutarEliminacion" text="Eliminar Equipo" />
+                <Button onAction="#actualizarVista" text="Actualizar Lista" />
+            </children>
+        </HBox>
+
+        <Label fx:id="lblMensajeAccion" wrapText="true" />
+
+        <TableView fx:id="tablaEquipos" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colCodigo" prefWidth="105.0" text="Código" />
+                <TableColumn fx:id="colDescripcion" prefWidth="210.0" text="Descripción" />
+                <TableColumn fx:id="colMarca" prefWidth="130.0" text="Marca" />
+                <TableColumn fx:id="colCategoria" prefWidth="140.0" text="Categoría" />
+                <TableColumn fx:id="colEstado" prefWidth="130.0" text="Estado Actual" />
+                <TableColumn fx:id="colAval" prefWidth="105.0" text="Requiere Aval" />
+            </columns>
+        </TableView>
+
+        <Label fx:id="lblEstado" />
+    </children>
+</VBox>

@@ -1,7 +1,7 @@
 package controller;
 
 import model.*;
-import service.*;
+import controller.service.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
