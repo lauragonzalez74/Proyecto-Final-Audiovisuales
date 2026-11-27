@@ -133,7 +133,6 @@ public class ServicioAuditorio {
                 try {
                     LocalTime exIni = LocalTime.parse(h.getHoraInicio().trim(), FORMATO_HORA);
                     LocalTime exFin = LocalTime.parse(h.getHoraFin().trim(), FORMATO_HORA);
-                    // Hay cruce si el nuevo inicio es antes del fin existente Y el nuevo fin es después del inicio existente
                     if (nuevaIni.isBefore(exFin) && nuevaFin.isAfter(exIni)) {
                         return true;
                     }
