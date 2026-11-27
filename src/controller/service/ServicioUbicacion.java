@@ -1,31 +1,29 @@
 package controller.service;
 
 import model.Ubicacion;
-import model.persistence.PersistenciaUbicacion;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ServicioUbicacion {
 
-    private PersistenciaUbicacion persistencia;
     private List<Ubicacion> ubicaciones;
 
     public ServicioUbicacion() {
-        this.persistencia = new PersistenciaUbicacion();
-        this.ubicaciones = persistencia.leer();
+        this.ubicaciones = new ArrayList<>();
     }
 
     public boolean agregarUbicacion(String bloque, String salon) {
         for (Ubicacion u : ubicaciones) {
-            if (u.getBloqueEdificio().equalsIgnoreCase(bloque) &&
-                    u.getNumeroSalon().equalsIgnoreCase(salon)) {
+            if (u.getBloqueEdificio().equalsIgnoreCase(bloque.trim())
+                    && u.getNumeroSalon().equalsIgnoreCase(salon.trim())) {
                 return false;
             }
         }
-
-        Ubicacion nuevaUbicacion = new Ubicacion(bloque, salon);
-        ubicaciones.add(nuevaUbicacion);
-        persistencia.escribir((ArrayList<Ubicacion>) ubicaciones);
+        ubicaciones.add(new Ubicacion(bloque.trim(), salon.trim()));
         return true;
+    }
+
+    public List<Ubicacion> obtenerTodas() {
+        return ubicaciones;
     }
 }

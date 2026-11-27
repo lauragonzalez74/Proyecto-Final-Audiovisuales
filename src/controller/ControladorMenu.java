@@ -79,7 +79,6 @@ public class ControladorMenu {
             servicioRecurso.guardarAlFinal();
             servicioSancion.guardarAlFinal();
             servicioAuditorio.guardarAlFinal();
-            // servicioUbicacion.guardarAlFinal(); // Descomentar si tiene persistencia
 
             System.exit(0);
         } catch (Exception e) {

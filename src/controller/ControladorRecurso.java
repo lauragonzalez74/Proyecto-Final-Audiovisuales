@@ -22,7 +22,6 @@ public class ControladorRecurso {
                                    Ubicacion ubicacionActual, String marca, String numeroSerie,
                                    String categoria, String especificacionesAdicionales) {
 
-
         if (codigoEquipo == null || codigoEquipo.trim().isEmpty()) {
             return "Error: El código del equipo es obligatorio.";
         }
@@ -33,7 +32,7 @@ public class ControladorRecurso {
             return "Error: Debe asignar una ubicación inicial al equipo.";
         }
         if (marca == null || marca.trim().isEmpty()) {
-            return "Error: La marca del equipo es obligatoria.";
+            return "Error: La marca del equipo es obligatorio.";
         }
         if (numeroSerie == null || numeroSerie.trim().isEmpty()) {
             return "Error: El número de serie es obligatorio.";
@@ -45,7 +44,6 @@ public class ControladorRecurso {
         if (servicioRecurso.buscarPorCodigo(codigoEquipo) != null) {
             return "Error: Ya existe un equipo registrado con el código " + codigoEquipo;
         }
-
 
         Recurso nuevoRecurso = new Recurso(codigoEquipo, descripcion, EstadoRecurso.DISPONIBLE,
                 requiereAutorizacionDocente, ubicacionActual, marca, numeroSerie, categoria,
