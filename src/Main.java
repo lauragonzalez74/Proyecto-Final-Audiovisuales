@@ -19,7 +19,9 @@ public class Main extends Application {
         ctrlMenuPrincipal.setControladorMenu(controladorMenu);
 
         primaryStage.setTitle("Sistema De Gestión De Prestamo De Audiovisuales");
-        primaryStage.setScene(new Scene(root, 1150, 720));
+        primaryStage.setScene(new Scene(root));
+        primaryStage.setMaximized(true);
+
         primaryStage.setOnCloseRequest(event -> {
             event.consume();
             controladorMenu.cerrarAplicacion();
