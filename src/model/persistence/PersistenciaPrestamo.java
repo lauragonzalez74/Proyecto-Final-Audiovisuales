@@ -22,16 +22,34 @@ public class PersistenciaPrestamo {
 
     private static final String CAMPO_TIPO_CLASE = "_tipoClase";
 
+    // Instancia base sin adaptadores polimórficos para evitar recursión infinita al serializar
+    private static final Gson GSON_BASE = new GsonBuilder()
+            .registerTypeAdapter(LocalDateTime.class, (JsonSerializer<LocalDateTime>) (src, typeOfSrc, context) ->
+                    new JsonPrimitive(src.toString()))
+            .registerTypeAdapter(LocalDateTime.class, (JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
+                    LocalDateTime.parse(json.getAsString()))
+            .create();
+
     private static <T> JsonSerializer<T> serializadorPolimorfico() {
         return (src, typeOfSrc, context) -> {
-            JsonObject obj = context.serialize(src).getAsJsonObject();
-            obj.addProperty(CAMPO_TIPO_CLASE, src.getClass().getName());
-            return obj;
+            if (src == null) {
+                return JsonNull.INSTANCE;
+            }
+            JsonElement elemento = GSON_BASE.toJsonTree(src, src.getClass());
+            if (elemento.isJsonObject()) {
+                JsonObject obj = elemento.getAsJsonObject();
+                obj.addProperty(CAMPO_TIPO_CLASE, src.getClass().getName());
+                return obj;
+            }
+            return elemento;
         };
     }
 
     private static <T> JsonDeserializer<T> deserializadorPolimorfico(Class<T> claseBase, Class<? extends T> subclaseRespaldo) {
         return (json, typeOfT, context) -> {
+            if (json == null || json.isJsonNull()) {
+                return null;
+            }
             JsonObject obj = json.getAsJsonObject();
             JsonElement tipoElem = obj.get(CAMPO_TIPO_CLASE);
 
@@ -42,7 +60,7 @@ public class PersistenciaPrestamo {
                     if (!claseBase.isAssignableFrom(clazz)) {
                         throw new JsonParseException("La clase " + nombreClase + " no es compatible con " + claseBase.getName());
                     }
-                    return context.deserialize(json, clazz);
+                    return claseBase.cast(GSON_BASE.fromJson(obj, clazz));
                 } catch (ClassNotFoundException e) {
                     throw new JsonParseException("No se encontró la clase: " + nombreClase, e);
                 }
@@ -51,12 +69,12 @@ public class PersistenciaPrestamo {
             if (claseBase == Usuario.class) {
                 Class<?> inferida = inferirSubclaseUsuario(obj);
                 if (inferida != null && claseBase.isAssignableFrom(inferida)) {
-                    return context.deserialize(json, inferida);
+                    return claseBase.cast(GSON_BASE.fromJson(obj, inferida));
                 }
             }
 
             if (subclaseRespaldo != null) {
-                return context.deserialize(json, subclaseRespaldo);
+                return claseBase.cast(GSON_BASE.fromJson(obj, subclaseRespaldo));
             }
 
             throw new JsonParseException(
@@ -90,7 +108,6 @@ public class PersistenciaPrestamo {
             .registerTypeAdapter(Usuario.class, serializadorPolimorfico())
             .registerTypeAdapter(Usuario.class, deserializadorPolimorfico(Usuario.class, Estudiante.class))
             .registerTypeAdapter(Recurso.class, serializadorPolimorfico())
-            // Si quieres un respaldo para registros viejos de Recurso sin '_tipoClase', pon aquí una subclase concreta de Recurso:
             .registerTypeAdapter(Recurso.class, deserializadorPolimorfico(Recurso.class, null))
             .setPrettyPrinting()
             .create();
