@@ -106,10 +106,10 @@ public class ControladorReservarAuditorio {
             cmbAuditorios.getItems().clear();
             if (controladorAuditorio != null) {
                 List<Auditorio> lista = controladorAuditorio.listarTodos();
-                System.out.println("DEBUG Auditorios en controladorAuditorio: " + (lista == null ? "null" : lista.size()));
+
                 if (lista != null && !lista.isEmpty()) {
                     for (Auditorio a : lista) {
-                        System.out.println("DEBUG Auditorio: " + (a != null ? a.getNombreAuditorio() : "auditorio null"));
+
                         if (a != null && a.getNombreAuditorio() != null) {
                             cmbAuditorios.getItems().add(a.getNombreAuditorio());
                         }
@@ -118,8 +118,6 @@ public class ControladorReservarAuditorio {
                         cmbAuditorios.getSelectionModel().selectFirst();
                     }
                 }
-            } else {
-                System.out.println("DEBUG controladorAuditorio es NULL");
             }
         } finally {
             cargandoCombo = false;

@@ -3,6 +3,13 @@
     "nombreAuditorio": "Auditorio Cacique Sugamuxi",
     "capacidad": 200,
     "ubicacion": "Edificio de artes",
-    "horariosDisponibles": []
+    "horariosDisponibles": [
+      {
+        "diaSemana": "Martes",
+        "horaInicio": "08:00",
+        "horaFin": "09:00",
+        "estaOcupado": true
+      }
+    ]
   }
 ]

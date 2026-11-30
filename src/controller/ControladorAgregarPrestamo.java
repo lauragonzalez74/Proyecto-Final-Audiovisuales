@@ -1,7 +1,13 @@
 package controller;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.stage.Popup;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -9,11 +15,17 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ControladorAgregarPrestamo {
 
     private ControladorPrestamo controladorPrestamo;
     private final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    private final Popup popupSugerencias = new Popup();
+    private final ListView<String> listaSugerencias = new ListView<>();
+    private final ObservableList<String> opcionesEquipos = FXCollections.observableArrayList();
+    private boolean actualizandoTextoDesdePopup = false;
 
     @FXML private TextField txtCodigoFormato;
     @FXML private ComboBox<String> cmbTipoSolicitante;
@@ -39,6 +51,14 @@ public class ControladorAgregarPrestamo {
 
     public void setControladorPrestamo(ControladorPrestamo controladorPrestamo) {
         this.controladorPrestamo = controladorPrestamo;
+        cargarOpcionesEquipos();
+    }
+
+    public void cargarOpcionesEquipos() {
+        opcionesEquipos.clear();
+        if (controladorPrestamo != null) {
+            opcionesEquipos.addAll(controladorPrestamo.obtenerOpcionesEquipos());
+        }
     }
 
     @FXML
@@ -51,6 +71,115 @@ public class ControladorAgregarPrestamo {
                 verificarDocenteResponsable();
             }
         });
+
+        configurarAutocompletadoEquipos();
+    }
+
+    private void configurarAutocompletadoEquipos() {
+        popupSugerencias.setAutoHide(true);
+        popupSugerencias.setHideOnEscape(true);
+        listaSugerencias.setPrefHeight(140);
+        popupSugerencias.getContent().add(listaSugerencias);
+
+        txtCodigoEquipo.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (actualizandoTextoDesdePopup) {
+                return;
+            }
+            if (opcionesEquipos.isEmpty() && controladorPrestamo != null) {
+                cargarOpcionesEquipos();
+            }
+
+            String filtro = newVal == null ? "" : newVal.trim().toLowerCase();
+            if (filtro.isEmpty()) {
+                popupSugerencias.hide();
+                return;
+            }
+
+            List<String> filtradas = opcionesEquipos.stream()
+                    .filter(op -> op.toLowerCase().contains(filtro))
+                    .collect(Collectors.toList());
+
+            if (filtradas.isEmpty()) {
+                popupSugerencias.hide();
+                return;
+            }
+
+            listaSugerencias.getItems().setAll(filtradas);
+            listaSugerencias.getSelectionModel().selectFirst();
+            mostrarPopupDebajo();
+        });
+
+        txtCodigoEquipo.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.DOWN && popupSugerencias.isShowing()) {
+                event.consume();
+                int siguiente = listaSugerencias.getSelectionModel().getSelectedIndex() + 1;
+                if (siguiente < listaSugerencias.getItems().size()) {
+                    listaSugerencias.getSelectionModel().select(siguiente);
+                    listaSugerencias.scrollTo(siguiente);
+                }
+            } else if (event.getCode() == KeyCode.UP && popupSugerencias.isShowing()) {
+                event.consume();
+                int anterior = listaSugerencias.getSelectionModel().getSelectedIndex() - 1;
+                if (anterior >= 0) {
+                    listaSugerencias.getSelectionModel().select(anterior);
+                    listaSugerencias.scrollTo(anterior);
+                }
+            } else if (event.getCode() == KeyCode.ENTER) {
+                event.consume();
+                if (popupSugerencias.isShowing() && listaSugerencias.getSelectionModel().getSelectedItem() != null) {
+                    aplicarSugerenciaSeleccionada();
+                } else {
+                    agregarEquipoALista();
+                }
+            } else if (event.getCode() == KeyCode.ESCAPE && popupSugerencias.isShowing()) {
+                event.consume();
+                popupSugerencias.hide();
+            }
+        });
+
+        listaSugerencias.setOnMouseClicked(event -> {
+            if (listaSugerencias.getSelectionModel().getSelectedItem() != null) {
+                aplicarSugerenciaSeleccionada();
+            }
+        });
+
+        txtCodigoEquipo.focusedProperty().addListener((obs, teniaFoco, tieneFoco) -> {
+            if (!tieneFoco && !listaSugerencias.isFocused()) {
+                popupSugerencias.hide();
+            }
+        });
+    }
+
+    private void mostrarPopupDebajo() {
+        Bounds bounds = txtCodigoEquipo.localToScreen(txtCodigoEquipo.getBoundsInLocal());
+        if (bounds == null) {
+            return;
+        }
+        listaSugerencias.setPrefWidth(Math.max(bounds.getWidth(), 240));
+        if (!popupSugerencias.isShowing()) {
+            popupSugerencias.show(txtCodigoEquipo, bounds.getMinX(), bounds.getMaxY() + 2);
+        } else {
+            popupSugerencias.setX(bounds.getMinX());
+            popupSugerencias.setY(bounds.getMaxY() + 2);
+        }
+    }
+
+    private void aplicarSugerenciaSeleccionada() {
+        String seleccionada = listaSugerencias.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+        String codigo = seleccionada.contains(" - ")
+                ? seleccionada.split(" - ")[0].trim()
+                : seleccionada.trim();
+
+        actualizandoTextoDesdePopup = true;
+        txtCodigoEquipo.setText(codigo);
+        txtCodigoEquipo.positionCaret(codigo.length());
+        actualizandoTextoDesdePopup = false;
+
+        popupSugerencias.hide();
+        agregarEquipoALista();
     }
 
     @FXML
@@ -99,7 +228,10 @@ public class ControladorAgregarPrestamo {
         }
 
         listaEquipos.getItems().add(cod);
+        actualizandoTextoDesdePopup = true;
         txtCodigoEquipo.clear();
+        actualizandoTextoDesdePopup = false;
+        popupSugerencias.hide();
         txtCodigoEquipo.requestFocus();
         mostrarComentario(lblEstadoEquipo, "Equipo '" + cod + "' agregado a la lista.", true);
     }
@@ -165,7 +297,10 @@ public class ControladorAgregarPrestamo {
         txtCodigoSolicitante.clear();
         lblDatosSolicitante.setText("");
 
+        actualizandoTextoDesdePopup = true;
         txtCodigoEquipo.clear();
+        actualizandoTextoDesdePopup = false;
+        popupSugerencias.hide();
         lblEstadoEquipo.setText("");
         listaEquipos.getItems().clear();
 

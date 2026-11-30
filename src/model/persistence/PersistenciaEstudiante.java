@@ -21,7 +21,8 @@ public class PersistenciaEstudiante {
                 }
             }).registerTypeAdapter(LocalDateTime.class, new JsonDeserializer<LocalDateTime>() {
                 @Override
-                public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+                public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
+                        throws JsonParseException {
                     return LocalDateTime.parse(json.getAsString());
                 }
             }).setPrettyPrinting().create();

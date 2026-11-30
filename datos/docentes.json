@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "codigoDocente": "123456789",
+    "correoInstitucional": "andrea.bautista@uptc.edu.co",
+    "documentoIdentidad": "123456789",
+    "nombreCompleto": "Andrea SantaMaría",
+    "telefono": "30000000000",
+    "escuelaDependencia": "Escuela Ingeniería de Sistemas"
+  }
+]

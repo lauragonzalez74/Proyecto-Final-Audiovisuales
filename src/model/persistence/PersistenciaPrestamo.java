@@ -2,7 +2,13 @@ package model.persistence;
 
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
+import model.Docente;
+import model.Estudiante;
+import model.FuncionarioAudiovisuales;
+import model.FuncionarioSolicitante;
 import model.Prestamo;
+import model.Recurso;
+import model.Usuario;
 
 import java.io.File;
 import java.io.FileReader;
@@ -14,41 +20,109 @@ import java.util.ArrayList;
 
 public class PersistenciaPrestamo {
 
-    private Gson gson = new GsonBuilder().registerTypeAdapter(LocalDateTime.class, new JsonSerializer<LocalDateTime>() {
-                @Override
-                public JsonElement serialize(LocalDateTime src, Type typeOfSrc, JsonSerializationContext context) {
-                    return new JsonPrimitive(src.toString());
-                }
-            }).registerTypeAdapter(LocalDateTime.class, new JsonDeserializer<LocalDateTime>() {
-                @Override
-                public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-                    return LocalDateTime.parse(json.getAsString());
-                }
-            }).setPrettyPrinting().create();
+    private static final String CAMPO_TIPO_CLASE = "_tipoClase";
 
-    private String ruta = "datos/prestamos.json";
+    private static <T> JsonSerializer<T> serializadorPolimorfico() {
+        return (src, typeOfSrc, context) -> {
+            JsonObject obj = context.serialize(src).getAsJsonObject();
+            obj.addProperty(CAMPO_TIPO_CLASE, src.getClass().getName());
+            return obj;
+        };
+    }
+
+    private static <T> JsonDeserializer<T> deserializadorPolimorfico(Class<T> claseBase, Class<? extends T> subclaseRespaldo) {
+        return (json, typeOfT, context) -> {
+            JsonObject obj = json.getAsJsonObject();
+            JsonElement tipoElem = obj.get(CAMPO_TIPO_CLASE);
+
+            if (tipoElem != null && !tipoElem.isJsonNull()) {
+                String nombreClase = tipoElem.getAsString();
+                try {
+                    Class<?> clazz = Class.forName(nombreClase);
+                    if (!claseBase.isAssignableFrom(clazz)) {
+                        throw new JsonParseException("La clase " + nombreClase + " no es compatible con " + claseBase.getName());
+                    }
+                    return context.deserialize(json, clazz);
+                } catch (ClassNotFoundException e) {
+                    throw new JsonParseException("No se encontró la clase: " + nombreClase, e);
+                }
+            }
+
+            if (claseBase == Usuario.class) {
+                Class<?> inferida = inferirSubclaseUsuario(obj);
+                if (inferida != null && claseBase.isAssignableFrom(inferida)) {
+                    return context.deserialize(json, inferida);
+                }
+            }
+
+            if (subclaseRespaldo != null) {
+                return context.deserialize(json, subclaseRespaldo);
+            }
+
+            throw new JsonParseException(
+                    "No se puede instanciar la clase abstracta " + claseBase.getName()
+                            + " porque falta '" + CAMPO_TIPO_CLASE + "' en el JSON."
+            );
+        };
+    }
+
+    private static Class<?> inferirSubclaseUsuario(JsonObject obj) {
+        if (obj.has("contrasena") || obj.has("password")) {
+            return FuncionarioAudiovisuales.class;
+        }
+        if (obj.has("codigoEstudiantil") || obj.has("programaAcademico") || obj.has("programa")) {
+            return Estudiante.class;
+        }
+        if (obj.has("codigoDocente") || obj.has("departamento")) {
+            return Docente.class;
+        }
+        if (obj.has("codigoFuncionario") || obj.has("dependencia")) {
+            return FuncionarioSolicitante.class;
+        }
+        return Estudiante.class;
+    }
+
+    private final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(LocalDateTime.class, (JsonSerializer<LocalDateTime>) (src, typeOfSrc, context) ->
+                    new JsonPrimitive(src.toString()))
+            .registerTypeAdapter(LocalDateTime.class, (JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
+                    LocalDateTime.parse(json.getAsString()))
+            .registerTypeAdapter(Usuario.class, serializadorPolimorfico())
+            .registerTypeAdapter(Usuario.class, deserializadorPolimorfico(Usuario.class, Estudiante.class))
+            .registerTypeAdapter(Recurso.class, serializadorPolimorfico())
+            // Si quieres un respaldo para registros viejos de Recurso sin '_tipoClase', pon aquí una subclase concreta de Recurso:
+            .registerTypeAdapter(Recurso.class, deserializadorPolimorfico(Recurso.class, null))
+            .setPrettyPrinting()
+            .create();
+
+    private final String ruta = "datos/prestamos.json";
 
     public ArrayList<Prestamo> leer() {
-
         File archivo = new File(ruta);
-        if(!archivo.exists()) {
+        if (!archivo.exists()) {
             return new ArrayList<>();
         }
         Type tipoLista = new TypeToken<ArrayList<Prestamo>>() {}.getType();
 
-        try (FileReader lector = new FileReader(ruta)) {
-            return gson.fromJson(lector, tipoLista);
+        try (FileReader lector = new FileReader(archivo)) {
+            ArrayList<Prestamo> lista = gson.fromJson(lector, tipoLista);
+            return lista != null ? lista : new ArrayList<>();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-
     public void escribir(ArrayList<Prestamo> prestamos) {
-        try (FileWriter escritor = new FileWriter(ruta)) {
-            gson.toJson(prestamos, escritor);
+        File archivo = new File(ruta);
+        File carpetaPadre = archivo.getParentFile();
+        if (carpetaPadre != null && !carpetaPadre.exists()) {
+            carpetaPadre.mkdirs();
+        }
+
+        try (FileWriter escritor = new FileWriter(archivo)) {
+            gson.toJson(prestamos != null ? prestamos : new ArrayList<>(), escritor);
         } catch (IOException e) {
-            throw new RuntimeException (e);
+            throw new RuntimeException(e);
         }
     }
 }

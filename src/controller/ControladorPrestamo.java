@@ -32,6 +32,25 @@ public class ControladorPrestamo {
         this.servicioSancion = servicioSancion;
     }
 
+    public List<String> obtenerOpcionesEquipos() {
+        List<String> opciones = new ArrayList<>();
+        if (servicioRecurso == null) {
+            return opciones;
+        }
+
+        // Si en tu ServicioRecurso el método se llama distinto a obtenerTodos() (p. ej. listarRecursos()), cámbialo aquí
+        for (Recurso r : servicioRecurso.obtenerTodos()) {
+            if (r != null && r.getCodigoEquipo() != null) {
+                String codigo = r.getCodigoEquipo();
+                String desc = r.getDescripcion() != null ? r.getDescripcion() : "";
+                boolean disponible = servicioRecurso.consultarDisponibilidad(codigo);
+                if (disponible) {
+                    opciones.add(desc.isEmpty() ? codigo : codigo + " - " + desc);
+                }
+            }
+        }
+        return opciones;
+    }
 
     public Map<String, String> buscarDatosSolicitante(String tipoSolicitante, String codigoSolicitante) {
         if (tipoSolicitante == null || codigoSolicitante == null || codigoSolicitante.trim().isEmpty()) {
@@ -49,7 +68,6 @@ public class ControladorPrestamo {
                 return Map.of();
         }
     }
-
 
     public String registrarPrestamo(String codigoFormatoFisico, String tipoSolicitante, String codigoSolicitante,
                                     List<String> codigosEquipos, String destinoUbicacion, LocalDateTime fechaEjecucion,
@@ -180,7 +198,6 @@ public class ControladorPrestamo {
         return "Error: Ocurrió un problema al guardar el préstamo.";
     }
 
-
     public String registrarDevolucionEquipo(String codigoFormatoFisico, String idFuncionarioRecibe,
                                             String observaciones, boolean algunEquipoDanado) {
         if (codigoFormatoFisico == null || codigoFormatoFisico.trim().isEmpty()) {
@@ -203,13 +220,10 @@ public class ControladorPrestamo {
             }
         }
 
-
         boolean huboRetraso = servicioPrestamo.verificarRetrasoDevolucion(codigoFormatoFisico);
-
 
         prestamo.setFuncionarioRecibe(funcionarioRecibe);
         servicioPrestamo.registrarDevolucion(codigoFormatoFisico, LocalDateTime.now(), observaciones != null ? observaciones : "");
-
 
         EstadoRecurso estadoFinal = algunEquipoDanado ? EstadoRecurso.EN_MANTENIMIENTO : EstadoRecurso.DISPONIBLE;
         if (prestamo.getEquiposSolicitados() != null) {
@@ -217,7 +231,6 @@ public class ControladorPrestamo {
                 servicioRecurso.cambiarEstadoRecurso(equipo.getCodigoEquipo(), estadoFinal);
             }
         }
-
 
         if ((huboRetraso || algunEquipoDanado) && prestamo.getUsuarioSolicitante() instanceof Estudiante) {
             Estudiante estudiante = (Estudiante) prestamo.getUsuarioSolicitante();
