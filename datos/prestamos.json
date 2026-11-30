@@ -1,1 +1,49 @@
-[]
+[
+  {
+    "codigoFormatoFisico": "F-32",
+    "fechaSolicitud": "2026-11-29T23:13:48.804046500",
+    "fechaEjecucion": "2026-11-29T08:00",
+    "fechaDevolucionEsperada": "2026-11-29T10:00",
+    "destinoUbicacion": "AAA-302",
+    "estadoPrestamo": "ACTIVO",
+    "observaciones": "",
+    "equiposSolicitados": [
+      {
+        "codigoEquipo": "A-2024-389149",
+        "descripcion": "VIDEO BEAM - EPSON / PowerLite 119W (Segun ficha tecnica) SERIE:X8BB4100717. Accesorios: 2 cables HDMI 1.5 metros y 2 metros, Cable VGA 1, 1 Control remoto, 1 Maletín portable y un cable de poder.",
+        "estadoRecurso": "PRESTADO",
+        "requiereAutorizacionDocente": true,
+        "marca": "Epson",
+        "numeroSerie": "X8BB4100717",
+        "categoria": "Video",
+        "especificacionesAdicionales": "",
+        "_tipoClase": "model.Recurso"
+      }
+    ],
+    "usuarioSolicitante": {
+      "codigoEstudiantil": "202520062",
+      "correoInstitucional": "alejandra.cuellar01@uptc.edu.co",
+      "contadorStrikes": 0,
+      "estaSancionado": false,
+      "sanciones": [],
+      "documentoIdentidad": "1013112525",
+      "nombreCompleto": "Alejandra Cuellar Lopez",
+      "telefono": "3105026952",
+      "escuelaDependencia": "Ingenieria de Sistemas y Computación",
+      "_tipoClase": "model.Estudiante"
+    },
+    "funcionarioEntrega": {
+      "nombre": "jd",
+      "documentoIdentidad": "987654321",
+      "contrasena": "8"
+    },
+    "docenteResponsable": {
+      "codigoDocente": "123456789",
+      "correoInstitucional": "andrea.bautista@uptc.edu.co",
+      "documentoIdentidad": "123456789",
+      "nombreCompleto": "Andrea SantaMaría",
+      "telefono": "30000000000",
+      "escuelaDependencia": "Escuela Ingeniería de Sistemas"
+    }
+  }
+]
